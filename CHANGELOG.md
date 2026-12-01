@@ -1,3 +1,10 @@
+## [1.0.9](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.8...1.0.9) (2026-12-01)
+
+
+### Bug Fixes
+
+* **android:** bump ionfiletransfer-android to 2.0.0 ([#25](https://github.com/ionic-team/cordova-outsystems-file-transfer/issues/25)) ([3e02e1c](https://github.com/ionic-team/cordova-outsystems-file-transfer/commit/3e02e1c430719aff169f787ac8dad5a027987aa0))
+
 ## [1.0.8](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.7...1.0.8) (2026-09-18)
 
 
