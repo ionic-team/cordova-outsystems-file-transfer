@@ -211,13 +211,26 @@ class OSFileTransferPlugin : CordovaPlugin() {
     }
 
     private fun uploadFile(options: OSFileTransferUploadOptions, callbackContext: CallbackContext) {
+        // When the upload is sent as multipart/form-data, `params` must be sent as form fields.
+        // The library stringifies `httpOptions.params` (arrays) in the multipart body, so pass them via `formParams`.
+        // Otherwise (chunked mode or custom Content-Type), keep them as URL query parameters.
+        val baseHttpOptions = options.httpOptions
+        val isMultipart = !options.chunkedMode &&
+            !baseHttpOptions.headers.containsKey("Content-Type") &&
+            (baseHttpOptions.method.equals("POST", ignoreCase = true) || baseHttpOptions.method.equals("PUT", ignoreCase = true))
+        val formParams = if (isMultipart && baseHttpOptions.params.isNotEmpty()) {
+            baseHttpOptions.params.mapValues { (_, values) -> values.joinToString(",") }
+        } else null
+        val httpOptions = if (isMultipart) baseHttpOptions.copy(params = emptyMap()) else baseHttpOptions
+
         val uploadOptions = IONFLTRUploadOptions(
             url = options.url,
             filePath = options.path,
             chunkedMode = options.chunkedMode,
             mimeType = options.mimeType,
             fileKey = options.fileKey,
-            httpOptions = options.httpOptions
+            formParams = formParams,
+            httpOptions = httpOptions
         )
 
         controller.uploadFile(uploadOptions)
