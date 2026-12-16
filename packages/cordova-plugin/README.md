@@ -129,13 +129,17 @@ Remove all listeners for this plugin.
 
 #### UploadFileOptions
 
-| Prop              | Type                 | Description                                                                                                                                                                        | Since |
-| ----------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`path`**        | <code>string</code>  | Full file path of the file to upload.                                                                                                                                              | 1.0.0 |
-| **`chunkedMode`** | <code>boolean</code> | Whether to upload data in a chunked streaming mode.                                                                                                                                | 1.0.0 |
-| **`mimeType`**    | <code>string</code>  | Mime type of the data to upload. Only used if "Content-Type" header was not provided.                                                                                              | 1.0.0 |
-| **`fileKey`**     | <code>string</code>  | Type of form element. The default is set to "file". Only used if "Content-Type" header was not provided.                                                                           | 1.0.0 |
-| **`progress`**    | <code>boolean</code> | If true, progress event will be dispatched on every chunk received. See addListener() for more information. Chunks are throttled to every 100ms on Android/iOS to avoid slowdowns. | 1.0.0 |
+| Prop              | Type                                              | Description                                                                                                                                                                                                                                                                                                           | Since |
+| ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`params`**      | <code><a href="#httpparams">HttpParams</a></code> | Parameters to send with the upload. In a multipart upload (not `chunkedMode`, no "Content-Type" header, method POST or PUT), they are sent as form fields next to the file and array values are joined with commas. In other uploads, Android appends them to the URL as query parameters and iOS does not send them. |       |
+| **`path`**        | <code>string</code>                               | Full file path of the file to upload.                                                                                                                                                                                                                                                                                 | 1.0.0 |
+| **`chunkedMode`** | <code>boolean</code>                              | Whether to upload data in a chunked streaming mode.                                                                                                                                                                                                                                                                   | 1.0.0 |
+| **`mimeType`**    | <code>string</code>                               | Mime type of the data to upload. Only used if "Content-Type" header was not provided.                                                                                                                                                                                                                                 | 1.0.0 |
+| **`fileKey`**     | <code>string</code>                               | Type of form element. The default is set to "file". Only used if "Content-Type" header was not provided.                                                                                                                                                                                                              | 1.0.0 |
+| **`progress`**    | <code>boolean</code>                              | If true, progress event will be dispatched on every chunk received. See addListener() for more information. Chunks are throttled to every 100ms on Android/iOS to avoid slowdowns.                                                                                                                                    | 1.0.0 |
+
+
+#### HttpParams
 
 
 #### ProgressStatus
