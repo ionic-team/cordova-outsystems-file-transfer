@@ -3,6 +3,7 @@ import Cordova
 #endif
 
 import Foundation
+import WebKit
 import Combine
 import IONFileTransferLib
 import QuartzCore
@@ -34,7 +35,8 @@ class OSFileTransferPlugin : CDVPlugin {
             try manager.downloadFile(
                 fromServerURL: serverURL,
                 toFileURL: fileURL,
-                withHttpOptions: httpOptions
+                withHttpOptions: httpOptions,
+                webView: webView as? WKWebView
             ).sink(
                 receiveCompletion: handleCompletion(command: command, source: serverURL.absoluteString, target: fileURL.absoluteString),
                 receiveValue: handleReceiveValue(
@@ -74,7 +76,8 @@ class OSFileTransferPlugin : CDVPlugin {
                 fromFileURL: fileURL,
                 toServerURL: serverURL,
                 withUploadOptions: uploadOptions,
-                andHttpOptions: httpOptions
+                andHttpOptions: httpOptions,
+                webView: webView as? WKWebView
             ).sink(
                 receiveCompletion: handleCompletion(command: command, source: fileURL.absoluteString, target: serverURL.absoluteString),
                 receiveValue: handleReceiveValue(
