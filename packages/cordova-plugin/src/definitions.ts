@@ -75,6 +75,13 @@ export interface DownloadFileResult {
 
 export interface UploadFileOptions extends HttpOptions {
     /**
+     * Parameters to send with the upload.
+     * In a multipart upload (not `chunkedMode`, no "Content-Type" header, method POST or PUT),
+     * they are sent as form fields next to the file and array values are joined with commas.
+     * In other uploads, Android appends them to the URL as query parameters and iOS does not send them.
+     */
+    params?: HttpParams;
+    /**
      * Full file path of the file to upload.
      * @since 1.0.0
      */
