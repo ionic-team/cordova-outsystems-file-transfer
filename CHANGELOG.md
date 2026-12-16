@@ -1,3 +1,10 @@
+## [1.0.10](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.9...1.0.10) (2026-12-16)
+
+
+### Bug Fixes
+
+* send uploadFile params as multipart form fields ([#26](https://github.com/ionic-team/cordova-outsystems-file-transfer/issues/26)) ([2f91ed4](https://github.com/ionic-team/cordova-outsystems-file-transfer/commit/2f91ed44c460a4797c66ff9d7c032c301554e8af))
+
 ## [1.0.9](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.8...1.0.9) (2026-12-01)
 
 
