@@ -56,6 +56,8 @@ class OSFileTransferPlugin : CDVPlugin {
     func uploadFile(command: CDVInvokedUrlCommand) {
         do {
             let (serverURL, fileURL, shouldTrackProgress, httpOptions) = try validateAndPrepare(command: command, action: .upload)
+            // For uploads, `params` are sent as multipart form fields (see createHttpOptions).
+            let formParams = extractFormParams(from: command)
             
             let chunkedMode = getBoolParameter(command, "chunkedMode") ?? false
             let mimeType = getParameter(command, "mimeType") as? String
@@ -64,7 +66,8 @@ class OSFileTransferPlugin : CDVPlugin {
             let uploadOptions = IONFLTRUploadOptions(
                 chunkedMode: chunkedMode,
                 mimeType: mimeType,
-                fileKey: fileKey
+                fileKey: fileKey,
+                formParams: formParams
             )
             
             try manager.uploadFile(
@@ -139,7 +142,7 @@ class OSFileTransferPlugin : CDVPlugin {
         
         let shouldTrackProgress = options["progress"] as? Bool ?? false
         
-        let httpOptions = createHttpOptions(from: options, defaultMethod: defaultHTTPMethod(for: action))
+        let httpOptions = createHttpOptions(from: options, defaultMethod: defaultHTTPMethod(for: action), isUpload: action == .upload)
         
         return (serverURL, fileURL, shouldTrackProgress, httpOptions)
     }
@@ -154,10 +157,12 @@ class OSFileTransferPlugin : CDVPlugin {
         }
     }
     
-    private func createHttpOptions(from options: [String: Any], defaultMethod: String) -> IONFLTRHttpOptions {
+    private func createHttpOptions(from options: [String: Any], defaultMethod: String, isUpload: Bool) -> IONFLTRHttpOptions {
         let method = options["method"] as? String ?? defaultMethod
         let headers = options["headers"] as? [String: String] ?? [:]
-        let params = extractParams(from: options["params"] as? [String: Any] ?? [:])
+        // For uploads, `params` go to `formParams` (multipart fields). Passing them as HTTP params would urlencode
+        // them into a body that the library later overwrites with the multipart body, silently dropping them.
+        let params = isUpload ? [:] : extractParams(from: options["params"] as? [String: Any] ?? [:])
         let timeoutInSeconds = (options["connectTimeout"] as? Int ?? 60000) / 1000  // Convert ms to seconds
         let disableRedirects = options["disableRedirects"] as? Bool ?? false
         let shouldEncodeUrlParams = options["shouldEncodeUrlParams"] as? Bool ?? true
@@ -172,6 +177,15 @@ class OSFileTransferPlugin : CDVPlugin {
         )
     }
     
+    /// Reads the JS `params` of an upload and flattens them into the single-valued form fields expected by `IONFLTRUploadOptions`
+    /// (multiple values for the same key are comma-joined).
+    private func extractFormParams(from command: CDVInvokedUrlCommand) -> [String: String]? {
+        guard let options = command.arguments[0] as? [String: Any],
+              let params = options["params"] as? [String: Any] else { return nil }
+        let formParams = extractParams(from: params).mapValues { $0.joined(separator: ",") }
+        return formParams.isEmpty ? nil : formParams
+    }
+
     private func extractParams(from params: [String: Any]) -> [String: [String]] {
         var result: [String: [String]] = [:]
         
