@@ -3,6 +3,7 @@ import Cordova
 #endif
 
 import Foundation
+import WebKit
 import Combine
 import IONFileTransferLib
 import QuartzCore
@@ -31,11 +32,21 @@ class OSFileTransferPlugin : CDVPlugin {
         do {
             let (serverURL, fileURL, shouldTrackProgress, httpOptions) = try validateAndPrepare(command: command, action: .download)
             
-            try manager.downloadFile(
+            #if IONFILETRANSFERLIB_WEBVIEW_COOKIES
+            let publisher = try manager.downloadFile(
+                fromServerURL: serverURL,
+                toFileURL: fileURL,
+                withHttpOptions: httpOptions,
+                webView: webView as? WKWebView
+            )
+            #else
+            let publisher = try manager.downloadFile(
                 fromServerURL: serverURL,
                 toFileURL: fileURL,
                 withHttpOptions: httpOptions
-            ).sink(
+            )
+            #endif
+            publisher.sink(
                 receiveCompletion: handleCompletion(command: command, source: serverURL.absoluteString, target: fileURL.absoluteString),
                 receiveValue: handleReceiveValue(
                     command: command,
@@ -70,12 +81,23 @@ class OSFileTransferPlugin : CDVPlugin {
                 formParams: formParams
             )
             
-            try manager.uploadFile(
+            #if IONFILETRANSFERLIB_WEBVIEW_COOKIES
+            let publisher = try manager.uploadFile(
+                fromFileURL: fileURL,
+                toServerURL: serverURL,
+                withUploadOptions: uploadOptions,
+                andHttpOptions: httpOptions,
+                webView: webView as? WKWebView
+            )
+            #else
+            let publisher = try manager.uploadFile(
                 fromFileURL: fileURL,
                 toServerURL: serverURL,
                 withUploadOptions: uploadOptions,
                 andHttpOptions: httpOptions
-            ).sink(
+            )
+            #endif
+            publisher.sink(
                 receiveCompletion: handleCompletion(command: command, source: fileURL.absoluteString, target: serverURL.absoluteString),
                 receiveValue: handleReceiveValue(
                     command: command,
