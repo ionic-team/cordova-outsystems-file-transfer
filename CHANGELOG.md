@@ -1,3 +1,10 @@
+## [1.0.11](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.10...1.0.11) (2026-12-22)
+
+
+### Bug Fixes
+
+* send the WebView's cookies with transfers ([#27](https://github.com/ionic-team/cordova-outsystems-file-transfer/issues/27)) ([220da2b](https://github.com/ionic-team/cordova-outsystems-file-transfer/commit/220da2bef73e816e22562e12c5ca6772aeaa7247))
+
 ## [1.0.10](https://github.com/ionic-team/cordova-outsystems-file-transfer/compare/1.0.9...1.0.10) (2026-12-16)
 
 
